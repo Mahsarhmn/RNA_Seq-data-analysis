@@ -24,7 +24,7 @@ library(hrbrthemes)
 library(xtable)
 library(kableExtra)  ## Create tabel in latex, Rmarkdown
 library(shiny)
-library(ggVennDiagram)
+library(VennDiagram)
 library(ggvenn)
 ```
 
@@ -305,16 +305,30 @@ par_NM =  c( nnodes(dag1_NM), narcs(dag1_NM), mean(degree(ig1_NM)), edge_density
 par_NNM = c( nnodes(dag1_NNM), narcs(dag1_NNM), mean(degree(ig1_NNM)), edge_density(ig1_NNM),  diameter(ig1_NNM), transitivity(as.undirected(ig1_NNM)))
 
 
+# Create a list of network parameters
 list_of_pars = list(par_MNM, par_NM, par_NNM)
+
 Comparison = c("Mutant-Nonmutant", "Normal-Mutant", "Normal-Nonmutant")
 
-pars = tibble(Comparison = unique(Comparison), Parameters = unique(list_of_pars )) %>% 
-            unnest_wider(Parameters)%>%
-            set_names(c("Comparison", "Gene Count", "Relation Count", "Average Degree", "Density", "Diameter", "Clustering Coefficient")) %>%
-            kable( booktabs=T) %>%
-            kable_styling()
+# Create parameter table
+pars = tibble(
+  Comparison = Comparison,
+  Parameters = list_of_pars
+) %>%
+  unnest_wider(Parameters, names_sep = "_") %>%
+  set_names(c(
+    "Comparison",
+    "Gene Count",
+    "Relation Count",
+    "Average Degree",
+    "Density",
+    "Diameter",
+    "Clustering Coefficient"
+  )) %>%
+  kable(booktabs = TRUE, format = "html") %>%
+  kable_styling()
+
 pars
-    
 ```
 
 **<span style="color: blue;">Venn diagram of shared genes between different comparisons</span>**
@@ -387,31 +401,31 @@ library(shiny)
 t1 = top10_NNM = dg %>% 
             filter(Comparison == "Mutant-Nonmutant") %>%
             mutate(Degree_id = cell_spec(Degree_id , background = ifelse(Degree_id  %in% SharedGenes, "#18FFFF", "white")))%>%
-            arrange(desc(Degree)) %>% 
+            arrange(desc(Indegree)) %>% 
             mutate(row_name = row_number())%>% 
             head(100) %>%
             select("row_name", "Degree_id", "Degree", "Outdegree", "Indegree") %>%
-            kable(escape = F,  booktabs=T, col.names = c("", "Gene Symbol", "Total-degree", "Out-degree", "In-Degree"), caption = "Mutant_Nonmutant") %>%
+            kable(escape = F,  booktabs=T, col.names = c("", "Gene Symbol", "Total-degree", "Out-degree", "In-Degree"), caption = "Mutant_Nonmutant", format = "html") %>%
             kable_styling()
   
 t2 = top10_NM = dg %>% 
             filter(Comparison == "Normal-Mutant") %>%
             mutate(Degree_id = cell_spec(Degree_id , background = ifelse(Degree_id  %in% SharedGenes, "#18FFFF", "white")))%>%
-            arrange(desc(Degree)) %>% 
+            arrange(desc(Indegree)) %>% 
             mutate(row_name = row_number())%>% 
             head(100) %>%
             select("row_name", "Degree_id", "Degree", "Outdegree", "Indegree") %>%
-            kable(escape = F, booktabs=T, col.names = c("", "Gene Symbol", "Total-degree", "Out-degree", "In-Degree"), caption = "Normal_Mutant") %>% 
+            kable(escape = F, booktabs=T, col.names = c("", "Gene Symbol", "Total-degree", "Out-degree", "In-Degree"), caption = "Normal_Mutant", format = "html") %>% 
             kable_styling()
 
 t3 = top10_NNM = dg %>% 
             filter(Comparison == "Normal-Nonmutant") %>%
             mutate(Degree_id = cell_spec(Degree_id , background = ifelse(Degree_id  %in% SharedGenes, "#18FFFF", "white")))%>%
-            arrange(desc(Degree)) %>% 
+            arrange(desc(Indegree)) %>% 
             mutate(row_name = row_number())%>% 
             head(100) %>%
             select("row_name", "Degree_id", "Degree", "Outdegree", "Indegree") %>%
-            kable(escape = F,  booktabs=T, col.names = c("", "Gene Symbol", "Total-degree", "Out-degree", "In-Degree"), caption = "Normal_Nonmutant") %>% 
+            kable(escape = F,  booktabs=T, col.names = c("", "Gene Symbol", "Total-degree", "Out-degree", "In-Degree"), caption = "Normal_Nonmutant", format = "html") %>% 
             kable_styling()
 
 fluidRow(
@@ -439,7 +453,7 @@ t1_bw = top10_bw_NNM = bw %>%
             mutate(row_name = row_number())%>% 
             head(100) %>%
             select("row_name", "Betweenness_id", "Betweenness") %>%
-            kable( escape = F, booktabs=T, col.names = c("", "Gene Symbol", "Betweenness"), caption = "Mutant_Nonmutant") %>%
+            kable( escape = F, booktabs=T, col.names = c("", "Gene Symbol", "Betweenness"), caption = "Mutant_Nonmutant", format = "html") %>%
             kable_styling()
   
 t2_bw = top10_bw_NM = bw %>% 
@@ -449,7 +463,7 @@ t2_bw = top10_bw_NM = bw %>%
             mutate(row_name = row_number())%>% 
             head(100) %>%
             select("row_name", "Betweenness_id", "Betweenness") %>%
-            kable( escape = F, booktabs=T, col.names = c("", "Gene Symbol", "Betweenness"), caption = "Normal_Mutant") %>% 
+            kable( escape = F, booktabs=T, col.names = c("", "Gene Symbol", "Betweenness"), caption = "Normal_Mutant", format = "html") %>% 
             kable_styling()
 
 t3_bw = top10_bw_NNM = bw %>% 
@@ -459,7 +473,7 @@ t3_bw = top10_bw_NNM = bw %>%
             mutate(row_name = row_number())%>% 
             head(100) %>%
             select("row_name", "Betweenness_id", "Betweenness") %>%
-            kable(escape = F,  booktabs=T, col.names = c("", "Gene Symbol", "Betweenness"), caption = "Normal_Nonmutant") %>% 
+            kable(escape = F,  booktabs=T, col.names = c("", "Gene Symbol", "Betweenness"), caption = "Normal_Nonmutant", format = "html") %>% 
             kable_styling()
 
 fluidRow(
@@ -485,7 +499,7 @@ t1_cl = top10_cl_NNM = cl %>%
   mutate(row_name = row_number())%>% 
   head(100) %>% 
   select("row_name", "Closeness_id", "Closeness") %>%
-  kable( escape = F, booktabs=T, col.names = c("", "Gene Symbol", "Closeness"), caption = "Mutant_Nonmutant") %>%
+  kable( escape = F, booktabs=T, col.names = c("", "Gene Symbol", "Closeness"), caption = "Mutant_Nonmutant", format = "html") %>%
   kable_styling()
   
 t2_cl = top10_cl_NM = cl %>% 
@@ -495,7 +509,7 @@ t2_cl = top10_cl_NM = cl %>%
   mutate(row_name = row_number())%>% 
   head(100) %>%
   select("row_name", "Closeness_id", "Closeness") %>%
-  kable(escape = F, booktabs=T, col.names = c("", "Gene Symbol", "Closeness"), caption = "Normal_Mutant") %>%
+  kable(escape = F, booktabs=T, col.names = c("", "Gene Symbol", "Closeness"), caption = "Normal_Mutant", format = "html") %>%
   kable_styling()
 
 t3_cl = top10_cl_NNM = cl %>% 
@@ -505,7 +519,7 @@ t3_cl = top10_cl_NNM = cl %>%
   mutate(row_name = row_number())%>%  
   head(100) %>%
   select("row_name", "Closeness_id", "Closeness") %>%
-  kable(escape = F, booktabs=T, col.names = c("", "Gene Symbol", "Closeness"), caption = "Normal_Nonmutant") %>% 
+  kable(escape = F, booktabs=T, col.names = c("", "Gene Symbol", "Closeness"), caption = "Normal_Nonmutant", format = "html") %>% 
   kable_styling()
 
 fluidRow(
@@ -553,7 +567,7 @@ wg = tibble(Comparison = unique(Comparison), Weights = unique(list_of_weigths ))
 st = wg %>%  
      group_by(Comparison) %>%
      summarise_at(vars(Strength ), list(Min = min, Mean = mean, Max = max)) %>%
-     kable( booktabs=T) %>% 
+     kable( booktabs=T, format = "html") %>% 
      kable_styling()
 
 
@@ -603,7 +617,7 @@ most_scored_MNM = bind_rows(tbl1_From, tbl1_To) %>%
        
 tbl1 = most_scored_MNM %>%
        mutate(From = cell_spec(From, background = ifelse(From %in% SharedGenes, "#18FFFF", "white")))%>%
-       kable(escape = F, booktabs=T, col.names = c("", "Gene Symbol", "Score"), caption = "Mutant_Nonmutant") %>%
+       kable(escape = F, booktabs=T, col.names = c("", "Gene Symbol", "Score"), caption = "Mutant_Nonmutant", format = "html") %>%
        kable_styling()
 
 
@@ -623,7 +637,7 @@ most_scored_NM = bind_rows(tbl2_From, tbl2_To) %>%
             select("row_name", "From", "Sum") 
 tbl2 = most_scored_NM %>%
        mutate(From = cell_spec(From, background = ifelse(From %in% SharedGenes, "#18FFFF", "white")))%>%
-       kable(escape = F,  booktabs=T, col.names = c("", "Gene Symbol", "Score"), caption = "Normal_Mutant") %>%
+       kable(escape = F,  booktabs=T, col.names = c("", "Gene Symbol", "Score"), caption = "Normal_Mutant", format = "html") %>%
        kable_styling()
 
 tbl3_From = most_scored_NNM_From = wg %>% 
@@ -645,7 +659,7 @@ most_scored_NNM =  bind_rows(tbl3_From, tbl3_To) %>%
 
 tbl3 = most_scored_NNM %>%
        mutate(From = cell_spec(From, background = ifelse(From %in% SharedGenes, "#18FFFF", "white")))%>%
-            kable(escape = F, booktabs=T, col.names = c("", "Gene Symbol", "Score"), caption = "Normal_Nonmutant") %>%
+            kable(escape = F, booktabs=T, col.names = c("", "Gene Symbol", "Score"), caption = "Normal_Nonmutant", format = "html") %>%
             kable_styling()
         
 
@@ -675,7 +689,7 @@ tb1 = st_con_MNM = wg %>%
             mutate(row_name = row_number())%>% 
             head(20) %>%
             select("row_name", "From", "To", "Strength", "EdgeScore") %>%
-            kable( booktabs=T, col.names = c("", "From", "To", "Strength", "Edge Score"), caption = "Mutant_Nonmutant") %>%
+            kable( booktabs=T, col.names = c("", "From", "To", "Strength", "Edge Score"), caption = "Mutant_Nonmutant", format = "html") %>%
             kable_styling()
         
 sw_NM = bind_rows(tbl2_From, tbl2_To) %>%         #sum of the weight of connected edges for each node 
@@ -692,7 +706,7 @@ tb2 = st_con_NM = wg %>%
             mutate(row_name = row_number())%>% 
             head(20) %>%
             select("row_name", "From", "To", "Strength", "EdgeScore") %>%
-            kable( booktabs=T, col.names = c("", "From", "To", "Strength", "Edge Score"), caption = "Normal_Mutant") %>%
+            kable( booktabs=T, col.names = c("", "From", "To", "Strength", "Edge Score"), caption = "Normal_Mutant", format = "html") %>%
             kable_styling()
 
 sw_NNM = bind_rows(tbl3_From, tbl3_To) %>%         #sum of the weight of connected edges for each node 
@@ -709,7 +723,7 @@ tb3 = st_con_NNM = wg %>%
             mutate(row_name = row_number())%>% 
             head(20) %>%
             select("row_name", "From", "To", "Strength", "EdgeScore") %>%
-            kable( booktabs=T, col.names = c("", "From", "To", "Strength", "Edge Score"), caption = "Normal_Nonmutant") %>%
+            kable( booktabs=T, col.names = c("", "From", "To", "Strength", "Edge Score"), caption = "Normal_Nonmutant", format = "html") %>%
             kable_styling()
         
 
@@ -734,14 +748,14 @@ set1 = tbl1 = bind_rows(tbl1_From, tbl1_To) %>%
        summarise_at(vars(Strength ), list(Sum = sum)) %>%
        arrange(desc(Sum)) %>%
        mutate(row_name = row_number())%>% 
-       head(100) %>% pull(1)
+       head(10) %>% pull(From)
 
 set2 = tbl2 = bind_rows(tbl2_From, tbl2_To) %>%
             group_by(From) %>%
             summarise_at(vars(Strength ), list(Sum = sum)) %>%
             arrange(desc(Sum)) %>%
             mutate(row_name = row_number())%>% 
-            head(100) %>% pull(1)
+            head(10) %>% pull(From)
 
 
             
@@ -750,7 +764,7 @@ set3 = tbl3 =  bind_rows(tbl3_From, tbl3_To) %>%
             summarise_at(vars(Strength ), list(Sum = sum)) %>%
             arrange(desc(Sum)) %>%
             mutate(row_name = row_number())%>% 
-            head(100) %>% pull(1)
+            head(10) %>% pull(From)
 
 
 
@@ -780,7 +794,7 @@ mc1_lo =  tibble(rownames_to_column(as.data.frame(cbind(Cluster = membership(c1_
        group_by(Cluster) %>% 
        mutate(Gene = cell_spec(Gene, background = ifelse(Gene %in% hub_MNM , "#18FFFF", "white"))) %>%
        nest() %>%
-       kable(escape = F, booktabs=T, col.names = c("Cluster", "Content"), caption = "Mutant_Nonmutant") %>%
+       kable(escape = F, booktabs=T, col.names = c("Cluster", "Content"), caption = "Mutant_Nonmutant", format = "html") %>%
        kable_styling()
 mc1_lo 
 
@@ -791,7 +805,7 @@ mc2_lo =  tibble(rownames_to_column(as.data.frame(cbind(Cluster = membership(c2_
        group_by(Cluster) %>%
        mutate(Gene = cell_spec(Gene, background = ifelse(Gene %in% hub_NM , "#18FFFF", "white"))) %>%
        nest() %>%
-       kable(escape = F, booktabs=T, col.names = c("Cluster", "Content"), caption = "Normal_Mutant") %>%
+       kable(escape = F, booktabs=T, col.names = c("Cluster", "Content"), caption = "Normal_Mutant", format = "html") %>%
        kable_styling()
 mc2_lo
 
@@ -802,7 +816,7 @@ mc3_lo =  tibble(rownames_to_column(as.data.frame(cbind(Cluster = membership(c3_
        group_by(Cluster) %>%
        mutate(Gene = cell_spec(Gene, background = ifelse(Gene %in% hub_NNM , "#18FFFF", "white"))) %>%
        nest() %>%
-       kable(escape = F,  booktabs=T, col.names = c("Cluster", "Content"), caption = "Normal_Nonmutant") %>%
+       kable(escape = F,  booktabs=T, col.names = c("Cluster", "Content"), caption = "Normal_Nonmutant", format = "html") %>%
        kable_styling()
 mc3_lo
 
@@ -823,7 +837,7 @@ mc1_inf =  tibble(rownames_to_column(as.data.frame(cbind(Cluster = membership(c1
        group_by(Cluster) %>% 
        mutate(Gene = cell_spec(Gene, background = ifelse(Gene %in% hub_MNM , "#18FFFF", "white"))) %>%
        nest() %>%
-       kable(escape = F, booktabs=T, col.names = c("Cluster", "Conten"), caption = "Mutant_Nonmutant") %>%
+       kable(escape = F, booktabs=T, col.names = c("Cluster", "Conten"), caption = "Mutant_Nonmutant", format = "html") %>%
        kable_styling()
 mc1_inf    
 
@@ -834,7 +848,7 @@ mc2_inf =  tibble(rownames_to_column(as.data.frame(cbind(Cluster = membership(c2
        group_by(Cluster) %>%
        mutate(Gene = cell_spec(Gene, background = ifelse(Gene %in% hub_NM , "#18FFFF", "white"))) %>%
        nest() %>%
-       kable(escape = F, booktabs = T, col.names = c("Cluster", "Content"), caption = "Normal_Mutant") %>%
+       kable(escape = F, booktabs = T, col.names = c("Cluster", "Content"), caption = "Normal_Mutant", format = "html") %>%
        kable_styling()
 mc2_inf
 
@@ -845,7 +859,7 @@ mc3_inf =  tibble(rownames_to_column(as.data.frame(cbind(Cluster = membership(c3
        group_by(Cluster) %>%
        mutate(Gene = cell_spec(Gene, background = ifelse(Gene %in% hub_NNM , "#18FFFF", "white"))) %>%
        nest() %>%
-       kable(escape = F,  booktabs=T, col.names = c("Cluster", "Content"), caption = "Normal_Nonmutant") %>%
+       kable(escape = F,  booktabs=T, col.names = c("Cluster", "Content"), caption = "Normal_Nonmutant", format = "html") %>%
        kable_styling()
 mc3_inf
 
@@ -867,7 +881,7 @@ MB_MNM = tibble(Gene = unique(nodes(dag1_MNM)), MB = unique(mblist_MNM)) %>%
          mutate(row_name = row_number())%>% 
          head(10) %>%
          select("row_name", "Gene", "Size", "MB") %>%
-         kable(escape = F, booktabs=T, col.names = c("", "Gene", "MB Size", "Content"), caption = "Mutant_Nonmutant") %>%
+         kable(escape = F, booktabs=T, col.names = c("", "Gene", "MB Size", "Content"), caption = "Mutant_Nonmutant", format = "html") %>%
          kable_styling()
 MB_MNM
 
@@ -884,7 +898,7 @@ MB_NM = tibble(Gene = unique(nodes(dag1_NM)), MB = unique(mblist_NM)) %>%
          mutate(row_name = row_number())%>% 
          head(10) %>%
          select("row_name", "Gene", "Size", "MB") %>%
-         kable(escape = F, booktabs=T, col.names = c("", "Gene", "MB Size", "Content"), caption = "Normal_Mutant") %>%
+         kable(escape = F, booktabs=T, col.names = c("", "Gene", "MB Size", "Content"), caption = "Normal_Mutant", format = "html") %>%
          kable_styling()
 MB_NM
 
@@ -900,7 +914,7 @@ MB_NNM = tibble(Gene = unique(nodes(dag1_NNM)), MB = unique(mblist_NNM)) %>%
          mutate(row_name = row_number())%>% 
          head(10) %>%
          select("row_name", "Gene", "Size", "MB") %>%
-         kable(escape = F, booktabs=T, col.names = c("", "Gene", "MB Size", "Content"), caption = "Normal_Nonmutant") %>%
+         kable(escape = F, booktabs=T, col.names = c("", "Gene", "MB Size", "Content"), caption = "Normal_Nonmutant", format = "html") %>%
          kable_styling()
 MB_NNM
            
