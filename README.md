@@ -39,7 +39,7 @@ Networks, bootstrap edge strengths, topology, hubs, figures and tables.
 4. Random seeds: Hill-climbing is deterministic.  The bootstrap (R = 100 hill-climbing runs per network) is computationally expensive and was run once; its results are stored in boot_*.RData, which are deposited and loaded, not recomputed, by all downstream code. All tables and figures in the paper are generated from these stored objects. The random seed was not recorded; rerunning the bootstrap will therefore give slightly different edge strengths, but not a different workflow.
 
 ## Software
-R [4.2.x], bnlearn [x.y], igraph [x.y], tidyverse [x.y], limma [x.y], ggplot2 [x.y]. Full `sessionInfo()` in `revision_out/sessionInfo.txt`.
+R [4.2.x], bnlearn [x.y], igraph [x.y], tidyverse [x.y], limma [x.y], ggplot2 [x.y]. Full `sessionInfo()` in `results/sessionInfo.txt`.
 
 
 
